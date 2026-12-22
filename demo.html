@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lynkx Demo</title>
+<style>
+:root{--c:#1f6feb;--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mut:#6b7689}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--c);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:18px}header small{opacity:.85}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid #e4e8f0}
+nav button{border:0;background:#eef2f9;padding:8px 14px;border-radius:20px;font:inherit;white-space:nowrap;cursor:pointer}
+nav button.on{background:var(--c);color:#fff}
+main{max-width:900px;margin:auto;padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.k{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 1px 3px #0001}
+.k small{color:var(--mut)}.k b{display:block;font-size:22px;margin-top:4px}
+.box{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 1px 3px #0001;margin-bottom:14px;overflow-x:auto}
+h3{margin-bottom:10px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 6px;border-bottom:1px solid #eef0f5;text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600}
+.tag{padding:3px 9px;border-radius:10px;font-size:12px;background:#e7f6ec;color:#1a7f37}
+.tag.w{background:#fff4e0;color:#9a6700}.tag.r{background:#fdecec;color:#c62828}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input{flex:1;min-width:120px;padding:9px;border:1px solid #d6dce8;border-radius:10px;font:inherit}
+.btn{background:var(--c);color:#fff;border:0;padding:9px 16px;border-radius:10px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.cta{text-align:center;padding:20px}
+.cta p{color:var(--mut);margin:8px 0 14px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.item{border:1px solid #eef0f5;border-radius:12px;padding:12px}
+.item span{color:var(--c);font-weight:700}
+.hero{background:linear-gradient(135deg,var(--c),#0b1220);color:#fff;border-radius:16px;padding:34px 20px;text-align:center;margin-bottom:14px}
+.hero h1{font-size:26px;margin-bottom:8px}
+.badge{position:fixed;bottom:10px;left:10px;background:#0b1220;color:#fff;font-size:12px;padding:6px 10px;border-radius:10px;opacity:.85}
+</style>
+</head>
+<body>
+<header><div><b id="bn"></b><br><small id="sub"></small></div><small>نسخة تجريبية</small></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div class="badge">Demo by Lynkx</div>
+<script>
+const P = new URLSearchParams(location.search);
+const clean = v => (v || '').replace(/[<>&"'`]/g, '').slice(0, 40);
+const T = P.get('t') || 'crm', NAME = clean(P.get('name')), AREA = clean(P.get('area'));
+if (/^#?[0-9a-f]{6}$/i.test(P.get('color') || '')) document.documentElement.style.setProperty('--c', '#' + P.get('color').replace('#', ''));
+const CHAT = 'https://lynkxco-eg.github.io/lynkx-chat/';
+const tag = s => `<span class="tag ${/متأخر|منتهي|ملغي/.test(s) ? 'r' : /قريب|انتظار|جاري/.test(s) ? 'w' : ''}">${s}</span>`;
+
+const D = {
+  gym: { title: 'جيم', sub: 'إدارة الأعضاء والاشتراكات', tabs: {
+    'الأعضاء': { kpis: [['أعضاء نشطين', 312], ['اشتراكات قربت تخلص', 18], ['دخل الشهر', '96,400 ج']],
+      cols: ['العضو', 'الباقة', 'ينتهي', 'الحالة'], rows: [['أحمد سمير', 'شهري', '28 ديسمبر', 'قريب يخلص'], ['منة خالد', '3 شهور', '15 فبراير', 'نشط'], ['كريم عادل', 'شهري', '18 ديسمبر', 'منتهي'], ['يوسف حسن', 'سنوي', '2 نوفمبر', 'نشط']], add: ['اسم العضو', 'الباقة'] },
+    'الحضور': { kpis: [['حضور النهارده', 87], ['أعلى ساعة', '7 مساءً']], cols: ['العضو', 'الدخول', 'المدرب'], rows: [['منة خالد', '6:40 م', 'كابتن علي'], ['أحمد سمير', '7:05 م', 'كابتن مي'], ['يوسف حسن', '7:30 م', '-']] },
+    'المدربين': { cols: ['المدرب', 'المتدربين', 'حصص الأسبوع'], rows: [['كابتن علي', 24, 18], ['كابتن مي', 19, 15]] } } },
+  clinic: { title: 'عيادة', sub: 'المواعيد والمرضى والتذكير', tabs: {
+    'المواعيد': { kpis: [['مواعيد النهارده', 14], ['في الانتظار', 3], ['دخل اليوم', '4,200 ج']],
+      cols: ['المريض', 'الميعاد', 'النوع', 'الحالة'], rows: [['سارة محمود', '5:00 م', 'كشف', 'في الانتظار'], ['محمد فتحي', '5:30 م', 'متابعة', 'مؤكد'], ['هدى سالم', '6:00 م', 'كشف', 'مؤكد'], ['عمر نبيل', '6:30 م', 'استشارة', 'ملغي']], add: ['اسم المريض', 'الميعاد'] },
+    'المرضى': { cols: ['المريض', 'آخر زيارة', 'الموبايل'], rows: [['سارة محمود', '10 ديسمبر', '010xxxx1234'], ['محمد فتحي', '1 ديسمبر', '011xxxx5678']] },
+    'التذكير': { kpis: [['رسايل تذكير اتبعتت', 41], ['نسبة الحضور', '92%']], cols: ['المريض', 'التذكير', 'الحالة'], rows: [['سارة محمود', 'واتساب قبلها بيوم', 'اتبعت'], ['هدى سالم', 'واتساب قبلها بيوم', 'جاري']] } } },
+  restaurant: { title: 'مطعم', sub: 'منيو QR والطلبات', tabs: {
+    'المنيو': { menu: [['برجر كلاسيك', 145], ['شاورما فراخ', 95], ['بيتزا مارجريتا', 160], ['سلطة سيزر', 85], ['عصير مانجا', 45], ['تشيز كيك', 70]] },
+    'الطلبات': { kpis: [['طلبات النهارده', 63], ['جاري التحضير', 5], ['مبيعات اليوم', '11,850 ج']],
+      cols: ['الطلب', 'الترابيزة', 'الإجمالي', 'الحالة'], rows: [['#1042', 'ترابيزة 4', '290 ج', 'جاري التحضير'], ['#1041', 'دليفري', '455 ج', 'اتسلم'], ['#1040', 'ترابيزة 2', '180 ج', 'اتسلم']], add: ['رقم الترابيزة', 'الطلب'] } } },
+  salon: { title: 'صالون', sub: 'الحجوزات والعملاء', tabs: {
+    'الحجوزات': { kpis: [['حجوزات النهارده', 22], ['أعلى خدمة', 'قص وسشوار'], ['دخل اليوم', '6,300 ج']],
+      cols: ['العميلة', 'الخدمة', 'الميعاد', 'الحالة'], rows: [['نورهان', 'قص وسشوار', '2:00 م', 'مؤكد'], ['ريم', 'مانيكير', '3:30 م', 'في الانتظار'], ['دينا', 'صبغة', '5:00 م', 'مؤكد']], add: ['اسم العميلة', 'الخدمة'] },
+    'الخدمات': { menu: [['قص وسشوار', 250], ['صبغة', 600], ['مانيكير', 150], ['بروتين', 1200]] } } },
+  crm: { title: 'بيزنس', sub: 'العملاء والمبيعات والمتابعة', tabs: {
+    'العملاء': { kpis: [['عملاء', 148], ['متابعات النهارده', 9], ['مبيعات الشهر', '74,500 ج']],
+      cols: ['العميل', 'المرحلة', 'القيمة', 'المتابعة'], rows: [['شركة النور', 'عرض سعر', '12,000 ج', 'بكرة'], ['م. هشام', 'تفاوض', '8,500 ج', 'متأخر'], ['مدام سلوى', 'اتقفلت', '4,200 ج', '-']], add: ['اسم العميل', 'القيمة'] },
+    'المهام': { cols: ['المهمة', 'المسؤول', 'الحالة'], rows: [['مكالمة متابعة', 'أحمد', 'جاري'], ['إرسال فاتورة', 'منى', 'تم']] } } }
+};
+
+function website() {
+  document.getElementById('nav').style.display = 'none';
+  return `<div class="hero"><h1>${NAME || 'اسم البيزنس'}</h1><p>${AREA ? 'في ' + AREA + ' · ' : ''}خدمة محترمة وأسعار تنافسية</p><br><a class="btn" style="background:#fff;color:var(--c)" href="#">احجز / اطلب دلوقتي</a></div>
+  <div class="box"><h3>خدماتنا</h3><div class="menu">${['الخدمة الأولى', 'الخدمة التانية', 'الخدمة التالتة'].map(s => `<div class="item"><b>${s}</b><p style="color:var(--mut);margin-top:6px">وصف قصير للخدمة بيوضح ميزتها للعميل.</p></div>`).join('')}</div></div>
+  <div class="box"><h3>آراء العملاء (أمثلة)</h3><p style="color:var(--mut)">⭐⭐⭐⭐⭐ هنا بتظهر تقييمات عملائك الحقيقيين.</p></div>
+  <div class="box"><h3>كلمنا</h3><p style="color:var(--mut)">زرار واتساب، خريطة الموقع، ومواعيد العمل.</p></div>`;
+}
+
+function view(tab) {
+  const v = D[T].tabs[tab];
+  let h = v.kpis ? `<div class="kpis">${v.kpis.map(k => `<div class="k"><small>${k[0]}</small><b>${k[1]}</b></div>`).join('')}</div>` : '';
+  if (v.menu) h += `<div class="box"><h3>${tab}</h3><div class="menu">${v.menu.map(m => `<div class="item"><b>${m[0]}</b><br><span>${m[1]} ج</span></div>`).join('')}</div>${T === 'restaurant' ? '<p style="color:var(--mut);margin-top:10px">العميل بيعمل سكان للـ QR على الترابيزة ويطلب على طول.</p>' : ''}</div>`;
+  if (v.cols) h += `<div class="box"><h3>${tab}</h3><table><thead><tr>${v.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody id="tb">${v.rows.map(r => `<tr>${r.map((c, i) => `<td>${i === r.length - 1 && v.cols.length > 3 ? tag(c) : c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    ${v.add ? `<form id="add"><input placeholder="${v.add[0]}" required><input placeholder="${v.add[1]}"><button class="btn">إضافة</button></form>` : ''}</div>`;
+  return h;
+}
+
+function render(tab) {
+  const m = document.getElementById('main');
+  if (T === 'website') { m.innerHTML = website() + cta(); return; }
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.textContent === tab));
+  m.innerHTML = view(tab) + cta();
+  const f = document.getElementById('add');
+  if (f) f.onsubmit = e => { e.preventDefault(); const [a, b] = f.querySelectorAll('input');
+    const n = D[T].tabs[tab].cols.length, cells = [a.value, b.value || '-'].concat(Array(n - 2).fill('جديد'));
+    document.getElementById('tb').insertAdjacentHTML('afterbegin', `<tr>${cells.slice(0, n).map(c => `<td>${c.replace(/[<>&]/g, '')}</td>`).join('')}</tr>`); f.reset(); };
+}
+const cta = () => `<div class="box cta"><h3>عجبك السيستم؟</h3><p>ده ديمو بأرقام تجريبية. نسختك الحقيقية بتتظبط على بيزنسك.</p><a class="btn" href="${CHAT}">كمّل مع Lynkx</a></div>`;
+
+if (!D[T] && T !== 'website') location.search = '?t=crm&name=' + encodeURIComponent(NAME);
+document.getElementById('bn').textContent = NAME || ('سيستم ' + (D[T] ? D[T].title : 'موقع'));
+document.getElementById('sub').textContent = (T === 'website' ? 'شكل موقعك' : D[T].sub) + (AREA ? ' · ' + AREA : '');
+document.title = (NAME || 'Lynkx') + ' | Demo';
+if (T !== 'website') {
+  const tabs = Object.keys(D[T].tabs);
+  document.getElementById('nav').innerHTML = tabs.map(t => `<button>${t}</button>`).join('');
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => render(b.textContent));
+  render(tabs[0]);
+} else render();
+</script>
+</body>
+</html>
