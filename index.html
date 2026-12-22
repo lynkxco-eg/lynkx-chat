@@ -47,7 +47,7 @@ if (!sid) { sid = 's-' + crypto.randomUUID(); localStorage.setItem('lynkx_sid', 
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function add(text, who){
   const d = document.createElement('div'); d.className = 'm ' + who;
-  d.innerHTML = esc(text).replace(/https?:\/\/[^\s]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+  d.innerHTML = esc(text).replace(/https?:\/\/[^\s]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
 }
 async function post(body){
